@@ -1,0 +1,44 @@
+# Build trees
+build/
+build-*/
+out/
+cmake-build-*/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+CMakeUserPresets.json
+
+# Compilers / packages
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+*.pdb
+compile_commands.json
+
+# FetchContent / CMake
+_deps/
+CMakeCache.txt
+CMakeFiles/
+Testing/
+CTestTestfile.cmake
+cmake_install.cmake
+
+# Experiment outputs (do not commit raw runs)
+experiments/results/**
+!experiments/results/.gitkeep
+
+# Python later
+__pycache__/
+.venv/
+*.egg-info/
+
+# OS
+Thumbs.db
+.DS_Store

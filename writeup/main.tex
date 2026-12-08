@@ -1,0 +1,535 @@
+\documentclass[10pt,twocolumn]{article}
+
+% =====================================================
+% Fonts & Encoding
+% =====================================================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% =====================================================
+% Page Layout
+% =====================================================
+\usepackage[
+    margin=0.75in,
+    top=0.8in,
+    bottom=0.9in
+]{geometry}
+
+\usepackage{setspace}
+\singlespacing
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+
+% =====================================================
+% Graphics
+% =====================================================
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+
+% =====================================================
+% TikZ & PGFPlots
+% =====================================================
+\usepackage{tikz}
+\usepackage{pgfplots}
+
+\pgfplotsset{compat=1.18}
+
+\usetikzlibrary{
+    shapes.geometric,
+    arrows.meta,
+    positioning,
+    calc,
+    backgrounds
+}
+
+% =====================================================
+% Mathematics
+% =====================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage{bm}
+\usepackage{physics}
+\usepackage{siunitx}
+\usepackage{cancel}
+\usepackage{upgreek}
+
+% =====================================================
+% Algorithms
+% =====================================================
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% =====================================================
+% Section Formatting
+% =====================================================
+\usepackage{titlesec}
+
+\titleformat{\paragraph}
+    {\normalfont\bfseries}
+    {\theparagraph}
+    {1em}
+    {}
+
+\titlespacing*{\paragraph}
+    {0pt}
+    {2.5ex plus 1ex minus .2ex}
+    {1em}
+
+% =====================================================
+% Hyperlinks
+% =====================================================
+\usepackage[hidelinks]{hyperref}
+
+% =====================================================
+% Title Metadata
+% =====================================================
+\title{\textbf{Optimal Control and State Regulation of Quantum-Actuated Robotic Kinematics via Open-System Lindblad Dynamics}}
+
+\author{Vilohith Gokarakonda}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% =====================================================
+% 1. INTRODUCTION
+% =====================================================
+
+\section{Introduction}
+
+Modern robotic control theory conventionally treats mechanical links as macroscopic plants driven by classical electromechanical actuators governed by deterministic rigid-body dynamics. However, emerging research in quantum robotics and hybrid control architectures motivates the investigation of alternative actuation paradigms utilizing open quantum systems. In such frameworks, quantum states evolving under non-unitary master equations generate observable expectation values that can be mapped into generalized mechanical forces and torques.
+
+In the proposed quantum-actuated framework, the system forms a coupled hybrid dynamical plant consisting of a continuous classical mechanical subsystem and an open quantum subsystem. The internal quantum actuator is represented by a density operator $\rho(t)\in\mathbb{C}^{2\times2}$, whose evolution is manipulated externally through coherent microwave or optical control fields. Its observable expectation value, $\operatorname{Tr}(M_{\mathrm{obs}}\rho)$, generates the mechanical torque driving a classical robotic joint.
+
+Conversely, the physical configuration of the robotic joint influences the quantum actuator through a configuration-dependent detuning function $\Delta(q)$. This establishes a two-way coupling mechanism in which the mechanical position modifies the quantum Hamiltonian, while the resulting quantum state determines the mechanical actuation torque.
+
+Designing controllers for this composite plant introduces several mathematical and computational challenges. The quantum subsystem evolves on the convex set of physically valid density operators, while the robotic subsystem evolves through nonlinear classical differential equations. Furthermore, environmental decoherence, including amplitude damping and pure dephasing, continuously modifies the quantum state and can reduce its purity.
+
+The objective of this work is to establish a mathematical formulation for quantum-actuated robotic kinematics by coupling open-system Lindblad dynamics with nonlinear Lagrangian mechanics. The resulting model is used to formulate an optimal control problem for robotic trajectory tracking under quantum dissipation, with an emphasis on physical state validity, control effort, and quantum-state purity.
+
+% =====================================================
+% 2. BACKGROUND AND MATHEMATICAL FORMULATION
+% =====================================================
+
+\section{Background and Mathematical Formulation}
+
+\subsection{Open Quantum Actuator Dynamics}
+
+Let the internal quantum actuator be represented by a two-level open quantum system whose state at time $t$ is described by a density operator
+
+\[
+\rho(t)\in\mathbb{C}^{2\times2}.
+\]
+
+To maintain physical validity throughout temporal evolution, the density operator must satisfy
+
+\begin{equation}
+    \rho=\rho^\dagger,
+    \qquad
+    \operatorname{Tr}(\rho)=1,
+    \qquad
+    \rho\succeq0.
+\end{equation}
+
+Here, Hermiticity guarantees real observable expectation values, the trace condition guarantees unit total probability, and positive semidefiniteness guarantees nonnegative state probabilities.
+
+The coherent Hamiltonian governing the actuator couples external control fields
+
+$$\boxed{\mathbf{u}(t)=
+\begin{bmatrix}
+\Omega_x(t)\\
+\Omega_y(t)
+\end{bmatrix}
+\in\mathbb{R}^2}$$
+
+
+
+with the configuration-dependent detuning induced by the robotic joint position $q(t)$:
+
+\begin{equation}
+\boxed{H(q,\mathbf{u}(t))
+=
+\frac{1}{2}
+\left[
+\Omega_x(t)\sigma_x+
+\Omega_y(t)\sigma_y+
+\Delta(q)\sigma_z
+\right],}
+\end{equation}
+
+where $\sigma_x,\sigma_y,\sigma_z$ denote the Pauli matrices.
+
+The configuration-dependent detuning is defined as
+
+\begin{equation}
+   \boxed{\Delta(q)=\Delta_0+\kappa\sin(q),} 
+\end{equation}
+
+where $\Delta_0$ represents the nominal detuning and $\kappa$ determines the coupling strength between the robotic configuration and the quantum energy splitting.
+
+Open-system environmental interactions are modeled using the Gorini--Kossakowski--Sudarshan--Lindblad (GKSL) master equation:
+
+\begin{equation}
+\begin{aligned}
+\frac{d\rho}{dt}
+={}&-i[H(q,\mathbf{u}(t)),\rho]\\
+&+\sum_k\gamma_k
+\left(
+L_k\rho L_k^\dagger
+-\frac{1}{2}
+\left\{L_k^\dagger L_k,\rho\right\}
+\right),
+\end{aligned}
+\end{equation}
+
+where $\hbar=1$, and the Lindblad operators describe the environmental interactions.
+
+Amplitude damping is represented by
+
+\begin{equation}
+L_1=\sigma_-=
+\begin{bmatrix}
+0&1\\
+0&0
+\end{bmatrix},
+\end{equation}
+
+with corresponding dissipation rate $\gamma_1$. This operator describes relaxation from the excited state $|1\rangle$ to the ground state $|0\rangle$.
+
+Pure dephasing is represented by
+
+\begin{equation}
+L_\phi=\sigma_z,
+\end{equation}
+
+with corresponding dephasing rate $\gamma_\phi$.
+
+For computational convenience, the density operator can be expressed using its Bloch representation:
+
+\begin{equation}
+\boxed{\rho(t)=\frac{1}{2}
+\left[
+I+x(t)\sigma_x+y(t)\sigma_y+z(t)\sigma_z
+\right],}
+\end{equation}
+
+where $x(t)$, $y(t)$, and $z(t)$ are real-valued Bloch coordinates describing the quantum state.
+
+Equivalently, the density matrix becomes
+
+\begin{equation}
+\rho(t)=\frac{1}{2}
+\begin{bmatrix}
+1+z(t)&x(t)-iy(t)\\
+x(t)+iy(t)&1-z(t)
+\end{bmatrix}.
+\end{equation}
+
+Substituting this representation into the Lindblad master equation produces the following real-valued quantum dynamical equations:
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+\dot{x}
+&=\Omega_y z-\Delta(q)y-\Gamma_2x,\\
+\dot{y}
+&=\Delta(q)x-\Omega_xz-\Gamma_2y,\\
+\dot{z}
+&=\Omega_xy-\Omega_yx-\gamma_1(z-1),
+\end{aligned}
+}
+\end{equation}
+
+where
+
+\begin{equation}
+\Gamma_2=\frac{\gamma_1}{2}+2\gamma_\phi
+\end{equation}
+
+is the total transverse decoherence rate.
+
+These equations assume zero-temperature amplitude damping toward the ground state $|0\rangle$. The resulting Bloch representation provides a computationally efficient formulation of the quantum actuator dynamics while retaining the physical interpretation of the underlying density operator.
+
+The physical validity of the reconstructed density matrix is equivalent to the Bloch-ball constraint
+
+\begin{equation}
+    x^2+y^2+z^2\leq1.
+\end{equation}
+
+This condition guarantees positive semidefiniteness of the density operator, while its trace and Hermiticity are automatically preserved by the Bloch representation.
+
+% =====================================================
+% 3. COUPLED ROBOTIC DYNAMICS
+% =====================================================
+
+\subsection{Coupled Robotic Kinematic Manifold}
+
+The classical mechanical subsystem consists of a single-degree-of-freedom revolute joint governed by Euler--Lagrange mechanics.
+
+Let the generalized coordinate be $q(t)$, with angular velocity $\dot q(t)$ and angular acceleration $\ddot q(t)$. The mechanical system is described by the kinetic and potential energies
+
+\begin{equation}
+    T=\frac{1}{2}I\dot q^2,
+\end{equation}
+
+and
+
+\begin{equation}
+    V(q)=G(1-\cos q),
+\end{equation}
+
+where $I$ is the joint inertia and $G$ is the gravitational torque coefficient.
+
+The Lagrangian is therefore
+
+\begin{equation}
+    \mathcal{L}_{m}=T-V.
+\end{equation}
+
+Applying the Euler--Lagrange equation with viscous damping and external quantum-generated torque gives
+
+\begin{equation}
+    \frac{d}{dt}
+    \left(
+    \frac{\partial\mathcal{L}_m}{\partial\dot q}
+    \right)
+    -
+    \frac{\partial\mathcal{L}_m}{\partial q}
+    =
+    \tau_{\mathrm{quantum}}-b\dot q,
+\end{equation}
+
+where $b$ is the viscous damping coefficient.
+
+Consequently, the robotic joint dynamics are
+
+\begin{equation}
+\boxed{
+I\ddot q+b\dot q+G\sin(q)
+=
+\tau_{\mathrm{quantum}}(t).
+}
+\end{equation}
+
+The quantum actuator generates the mechanical torque through the expectation value of the observable $M_{\mathrm{obs}}=\sigma_z$:
+
+\begin{equation}
+    \tau_{\mathrm{quantum}}(t)
+    =
+    \eta\operatorname{Tr}(\sigma_z\rho(t)),
+\end{equation}
+
+where $\eta$ is the quantum-to-mechanical transduction coefficient.
+
+Using the Bloch representation,
+
+\begin{equation}
+    \operatorname{Tr}(\sigma_z\rho)=z,
+\end{equation}
+
+the quantum-generated torque simplifies to
+
+\begin{equation}
+\boxed{
+    \tau_{\mathrm{quantum}}(t)=\eta\operatorname{Tr}(\sigma_z\rho(t)) = \eta z(t).
+}
+\end{equation}
+
+The mechanical equation can therefore be expressed as
+
+\begin{equation}
+\boxed{
+    I\ddot q+b\dot q+G\sin(q)=\eta z(t).
+}
+\end{equation}
+
+This establishes the quantum-to-classical coupling mechanism: the population imbalance of the quantum actuator directly determines the torque applied to the robotic joint.
+
+% =====================================================
+% 4. COMPLETE COUPLED STATE-SPACE MODEL
+% =====================================================
+
+\subsection{Complete Coupled State-Space Representation}
+
+To obtain a unified representation of the hybrid system, define the augmented state vector
+
+\begin{equation}
+    \mathbf{x}_s(t)=
+    \begin{bmatrix}
+    x(t)&y(t)&z(t)&q(t)&v(t)
+    \end{bmatrix}^{\top},
+\end{equation}
+
+where $v(t)=\dot q(t)$ denotes the robotic joint angular velocity.
+
+Combining the quantum Bloch equations with the classical mechanical dynamics produces the complete nonlinear state-space model:
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+\dot{x}
+&=\Omega_yz-\Delta(q)y-\Gamma_2x,\\
+\dot{y}
+&=\Delta(q)x-\Omega_xz-\Gamma_2y,\\
+\dot{z}
+&=\Omega_xy-\Omega_yx-\gamma_1(z-1),\\
+\dot{q}
+&=v,\\
+\dot{v}
+&=\frac{1}{I}
+\left[
+\eta z-bv-G\sin(q)
+\right].
+\end{aligned}
+}
+\end{equation}
+
+The resulting plant is a five-dimensional nonlinear dynamical system with two external control inputs.
+
+The classical-to-quantum interaction occurs through $\Delta(q)$, while the quantum-to-classical interaction occurs through the observable $z(t)$.
+
+Thus, the quantum and mechanical subsystems cannot generally be optimized independently because their respective state trajectories are dynamically interdependent.
+
+% =====================================================
+% 5. OPTIMAL CONTROL
+% =====================================================
+
+\subsection{Optimal Control Problem Statement}
+
+The objective of the quantum robotics control problem is to synthesize an admissible control sequence
+
+\begin{equation}
+    \mathbf{u}(t)=
+    \begin{bmatrix}
+    \Omega_x(t)\\
+    \Omega_y(t)
+    \end{bmatrix}
+\end{equation}
+
+over a finite time horizon $t\in[0,T]$ such that the robotic joint position $q(t)$ tracks a desired reference trajectory $q^\star(t)$.
+
+The optimization objective is defined by the cost functional
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+\mathcal{J}(\mathbf{u})
+=
+\int_0^T
+\Big[
+&(q(t)-q^\star(t))^2\\
+&+\lambda_1
+\left(\Omega_x^2(t)+\Omega_y^2(t)\right)\\
+&+\lambda_2
+\left(1-\operatorname{Tr}(\rho^2(t))\right)
+\Big]dt.
+\end{aligned}
+}
+\end{equation}
+
+The objective contains three competing performance criteria.
+
+First, the trajectory tracking term penalizes deviations between the actual robotic joint position and the desired reference trajectory.
+
+Second, the control regularization term penalizes excessive control amplitudes, encouraging physically reasonable external control fields.
+
+Third, the quantum-state regularization term penalizes deviations from unit purity, encouraging the actuator to maintain a purer quantum state despite environmental dissipation.
+
+The quantum purity is defined as
+
+\begin{equation}
+    \mathcal{P}(\rho)
+    =
+    \operatorname{Tr}(\rho^2).
+\end{equation}
+
+Using the Bloch representation, purity can be expressed directly as
+
+\begin{equation}
+\boxed{
+    \mathcal{P}(\rho)
+    =
+    \frac{1}{2}
+    \left(
+    1+x^2+y^2+z^2
+    \right).
+}
+\end{equation}
+
+Therefore, the purity penalty becomes
+
+\begin{equation}
+    1-\mathcal{P}(\rho)
+    =
+    \frac{1}{2}
+    \left(
+    1-x^2-y^2-z^2
+    \right).
+\end{equation}
+
+The complete optimal control problem can consequently be stated as
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+\min_{\mathbf{u}(t)}
+\quad &\mathcal{J}(\mathbf{u})\\
+\text{subject to}\quad
+&\dot{\mathbf{x}}_s
+=
+f(\mathbf{x}_s,\mathbf{u}),\\
+&x^2+y^2+z^2\leq1,\\
+&\mathbf{x}_s(0)=\mathbf{x}_{s,0},\\
+&\mathbf{u}(t)\in\mathcal{U},
+\end{aligned}
+}
+\end{equation}
+
+where $f(\mathbf{x}_s,\mathbf{u})$ represents the coupled nonlinear state-space dynamics and $\mathcal{U}$ denotes the admissible control set.
+
+The weighting coefficients $\lambda_1$ and $\lambda_2$ determine the relative importance of control effort and quantum-state purity compared with trajectory tracking.
+
+% =====================================================
+% 6. NUMERICAL IMPLEMENTATION
+% =====================================================
+
+\subsection{Numerical Integration and Physical State Validation}
+
+The coupled quantum-classical dynamical equations can be numerically integrated using a fourth-order Runge--Kutta (RK4) scheme.
+
+At each integration step, the Bloch coordinates are propagated alongside the robotic joint position and velocity. The density matrix can subsequently be reconstructed from the updated Bloch coordinates when evaluating quantum observables and physical state properties.
+
+The numerical implementation monitors the following physical constraints:
+
+\begin{equation}
+    \operatorname{Tr}(\rho)=1,
+\end{equation}
+
+\begin{equation}
+    \rho=\rho^\dagger,
+\end{equation}
+
+and
+
+\begin{equation}
+    \lambda_{\min}(\rho)\geq0.
+\end{equation}
+
+Equivalently, positive semidefiniteness can be monitored through
+
+\begin{equation}
+    x^2+y^2+z^2\leq1.
+\end{equation}
+
+Although the continuous-time Lindblad evolution preserves the physical validity of the density operator, conventional explicit RK4 integration does not guarantee exact positivity preservation at finite step sizes. Consequently, numerical constraint violations must be monitored and addressed through appropriate integration step-size control or a positivity-preserving propagation method.
+
+This numerical framework provides a direct computational approach for simulating the coupled open quantum actuator and robotic mechanical plant without requiring explicit matrix vectorization.
+
+\end{document}
